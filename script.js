@@ -4871,6 +4871,33 @@ function initAccount(onReady) {
       $("ed-save").disabled = false;
     }
   };
+  function copyTextFromTap(text) {
+    let fallbackCopied = false;
+    const field = document.createElement("textarea");
+    field.value = text;
+    field.readOnly = true;
+    field.setAttribute("aria-hidden", "true");
+    field.style.position = "fixed";
+    field.style.left = "-9999px";
+    field.style.top = "0";
+    document.body.appendChild(field);
+    field.focus();
+    field.select();
+    field.setSelectionRange(0, field.value.length);
+    try {
+      fallbackCopied = document.execCommand("copy");
+    } catch (_) {}
+    field.remove();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        return navigator.clipboard.writeText(text).then(
+          () => true,
+          () => fallbackCopied,
+        );
+      } catch (_) {}
+    }
+    return Promise.resolve(fallbackCopied);
+  }
   $("ed-link").onclick = async () => {
     const button = $("ed-link");
     button.disabled = true;
@@ -4881,6 +4908,11 @@ function initAccount(onReady) {
         const bytes = crypto.getRandomValues(new Uint8Array(24));
         token = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
       }
+      const url = new URL(location.href);
+      url.search = "";
+      url.hash = "";
+      url.searchParams.set("share", token);
+      const copyPromise = copyTextFromTap(url.toString());
       const shareRef = db.collection("sharedCards").doc(token),
         ownerRef = db.collection("cards").doc(user.uid),
         existingPhotos = await shareRef.collection("photos").get(),
@@ -4902,16 +4934,10 @@ function initAccount(onReady) {
       });
       await batch.commit();
       card.shareId = token;
-      const url = new URL(location.href);
-      url.search = "";
-      url.hash = "";
-      url.searchParams.set("share", token);
-      try {
-        await navigator.clipboard.writeText(url.toString());
-        $("ed-msg").textContent = "Đã sao chép link. Người nhận mở được thiệp mà không cần mật khẩu.";
-      } catch (_) {
-        prompt("Sao chép link xem thiệp này:", url.toString());
-      }
+      const copied = await copyPromise;
+      $("ed-msg").textContent = copied
+        ? "Đã sao chép link. Người nhận mở được thiệp mà không cần mật khẩu."
+        : "Đã tạo link nhưng trình duyệt không cho phép tự sao chép. Link: " + url.toString();
     } catch (e) {
       $("ed-msg").textContent = "Tạo link thất bại: " + (e.message || e.code || "lỗi không xác định");
     } finally {
@@ -4979,7 +5005,6 @@ async function startSharedCard(shareId) {
     .map((photo) => photo.d);
   startExperience();
 }
-
 const publicShareId = new URLSearchParams(location.search).get("share");
 if (publicShareId) {
   if (!/^[a-f0-9]{48}$/i.test(publicShareId)) {
