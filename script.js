@@ -4412,7 +4412,7 @@ function initNoelUI() {
     right = new THREE.Vector3();
   /* ---- tên người nhận chạy vòng quanh cây: quỹ đạo riêng, KHÔNG xoay theo thao tác kéo cây ---- */
   let ringMesh = null;
-  const ringName = (C.name || "").trim();
+  let ringName = (C.name || "").trim();
   if (ringName) {
     const cv = document.createElement("canvas"),
       g = cv.getContext("2d"),
@@ -4424,19 +4424,29 @@ function initNoelUI() {
       g.font = "700 84px 'Dancing Script','Segoe Script','Brush Script MT',cursive";
       g.textBaseline = "middle";
       g.textAlign = "left";
-      const unit = ringName + "   ✦   ",
+      const unit = (ringName || "Merry Christmas") + "   ✦   ",
         uw = g.measureText(unit).width,
         n = Math.max(2, Math.round(2048 / uw));
       g.save();
       g.scale(2048 / (n * uw), 1);
+      g.lineWidth = 6;
+      g.lineJoin = "round";
+      g.strokeStyle = "rgba(255,248,220,0.96)";
+      g.shadowColor = "transparent";
+      g.shadowBlur = 0;
+      for (let i = 0; i < n; i++) g.strokeText(unit, i * uw, 68);
       g.shadowColor = "rgba(255,190,90,1)";
       g.shadowBlur = 18;
-      g.fillStyle = "#fff3c4";
+      g.fillStyle = "#d99a27";
       for (let i = 0; i < n; i++) g.fillText(unit, i * uw, 68);
       g.restore();
       tex.needsUpdate = true;
     };
     draw();
+    window.NOEL_SET_RING_NAME = (name) => {
+      ringName = (name || "").trim() || "Merry Christmas";
+      draw();
+    };
     if (document.fonts && document.fonts.load)
       document.fonts.load("700 84px 'Dancing Script'", ringName).then(draw).catch(() => {});
     const y = N.BASE_Y + N.TREE_H * 0.8,
@@ -4721,6 +4731,7 @@ function initAccount(onReady) {
     card = d.exists ? d.data() : {};
     photos = ps.docs.map((x) => ({ id: x.id, d: x.data().d }));
     NOEL_CFG.name = card.to || "";
+    if (window.NOEL_SET_RING_NAME) window.NOEL_SET_RING_NAME(NOEL_CFG.name);
     if (card.wishes && card.wishes.trim()) NOEL_CFG.wishes = card.wishes.split("\n");
     NOEL_CFG.photos = photos.map((p) => p.d);
     wrap.hidden = true;
