@@ -4848,6 +4848,19 @@ function initAccount(onReady) {
       if (p.id) b.update(ref.collection("photos").doc(p.id), { n: i });
       else b.set(ref.collection("photos").doc(), { d: p.d, n: i });
     });
+    if (card.shareId) {
+      const shareRef = db.collection("sharedCards").doc(card.shareId);
+      b.set(shareRef, {
+        ownerUid: user.uid,
+        to: $("ed-to").value.trim(),
+        wishes: $("ed-wish").value.trim(),
+        photoCount: list.length,
+        updated: Date.now(),
+      }, { merge: true });
+      list.forEach((p, i) => {
+        b.set(shareRef.collection("photos").doc("photo-" + i), { d: p.d, n: i });
+      });
+    }
     $("ed-save").disabled = true;
     $("ed-msg").textContent = "Đang lưu...";
     try {
@@ -4859,12 +4872,50 @@ function initAccount(onReady) {
     }
   };
   $("ed-link").onclick = async () => {
-    const url = location.origin + location.pathname + "?u=" + encodeURIComponent(card.name || "");
+    const button = $("ed-link");
+    button.disabled = true;
+    $("ed-msg").textContent = "Đang tạo link xem thiệp...";
     try {
-      await navigator.clipboard.writeText(url);
-      $("ed-msg").textContent = "Đã sao chép link. Người nhận mở link và nhập mật khẩu của tài khoản này.";
-    } catch (_) {
-      prompt("Sao chép link này:", url);
+      let token = card.shareId;
+      if (!token) {
+        const bytes = crypto.getRandomValues(new Uint8Array(24));
+        token = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+      }
+      const shareRef = db.collection("sharedCards").doc(token),
+        ownerRef = db.collection("cards").doc(user.uid),
+        existingPhotos = await shareRef.collection("photos").get(),
+        keepIds = new Set(list.map((_, i) => "photo-" + i)),
+        batch = db.batch();
+      existingPhotos.docs.forEach((photo) => {
+        if (!keepIds.has(photo.id)) batch.delete(photo.ref);
+      });
+      batch.set(ownerRef, { shareId: token }, { merge: true });
+      batch.set(shareRef, {
+        ownerUid: user.uid,
+        to: $("ed-to").value.trim(),
+        wishes: $("ed-wish").value.trim(),
+        photoCount: list.length,
+        updated: Date.now(),
+      });
+      list.forEach((photo, i) => {
+        batch.set(shareRef.collection("photos").doc("photo-" + i), { d: photo.d, n: i });
+      });
+      await batch.commit();
+      card.shareId = token;
+      const url = new URL(location.href);
+      url.search = "";
+      url.hash = "";
+      url.searchParams.set("share", token);
+      try {
+        await navigator.clipboard.writeText(url.toString());
+        $("ed-msg").textContent = "Đã sao chép link. Người nhận mở được thiệp mà không cần mật khẩu.";
+      } catch (_) {
+        prompt("Sao chép link xem thiệp này:", url.toString());
+      }
+    } catch (e) {
+      $("ed-msg").textContent = "Tạo link thất bại: " + (e.message || e.code || "lỗi không xác định");
+    } finally {
+      button.disabled = false;
     }
   };
   $("ed-out").onclick = async () => {
@@ -4908,5 +4959,36 @@ function startExperience() {
   (MOBILE ? runMobile : runPC)();
   initNoelUI();
 }
-if (NOEL_CFG.firebase && NOEL_CFG.firebase.apiKey) initAccount(startExperience);
+async function startSharedCard(shareId) {
+  if (!window.firebase) throw new Error("Không tải được thư viện Firebase.");
+  if (!firebase.apps.length) firebase.initializeApp(NOEL_CFG.firebase);
+  const ref = firebase.firestore().collection("sharedCards").doc(shareId),
+    [snapshot, photoSnapshot] = await Promise.all([
+      ref.get(),
+      ref.collection("photos").orderBy("n").get(),
+    ]);
+  if (!snapshot.exists) throw new Error("Link thiệp không tồn tại hoặc đã bị thu hồi.");
+  const shared = snapshot.data(),
+    count = Number(shared.photoCount) || 0;
+  NOEL_CFG.name = (shared.to || "").trim();
+  if (shared.wishes && shared.wishes.trim()) NOEL_CFG.wishes = shared.wishes.split("\n");
+  NOEL_CFG.photos = photoSnapshot.docs
+    .map((photo) => photo.data())
+    .filter((photo) => Number.isInteger(photo.n) && photo.n < count)
+    .sort((a, b) => a.n - b.n)
+    .map((photo) => photo.d);
+  startExperience();
+}
+
+const publicShareId = new URLSearchParams(location.search).get("share");
+if (publicShareId) {
+  if (!/^[a-f0-9]{48}$/i.test(publicShareId)) {
+    alert("Link thiệp không hợp lệ.");
+  } else {
+    startSharedCard(publicShareId).catch((e) => {
+      console.error("Không mở được thiệp chia sẻ:", e);
+      alert("Không mở được thiệp. Hãy nhờ người gửi tạo lại link hoặc kiểm tra Firestore Rules.");
+    });
+  }
+} else if (NOEL_CFG.firebase && NOEL_CFG.firebase.apiKey) initAccount(startExperience);
 else startExperience();
