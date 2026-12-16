@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <title>Cây thông 3D</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap"
+    />
+    <meta
+      name="claude:search"
+      content="Cây thông Noel 3D chân thực màu xanh truyền thống với đèn lung linh, hộp quà, ông già Noel cưỡi tuần lộc và nữ hoàng băng giá chạy quanh cây, tuyết rơi, mưa, nắng và cầu vồng, trên nền ảnh chân dung, có nhạc nền tự phát."
+    />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&display=swap"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="stage">
+      <div id="tint"></div>
+      <canvas id="gl"></canvas>
+      <div id="veil"></div>
+    </div>
+    <p id="hint" hidden>Chạm vào màn hình để bật nhạc nền</p>
+    <button id="music" aria-label="Tắt nhạc">🔊</button>
+    <div id="photos"></div>
+    <div id="toasts" aria-live="polite"></div>
+    <div id="card-wrap" hidden>
+      <div id="card" role="dialog" aria-modal="true" aria-label="Thiệp chúc mừng">
+        <button id="card-close" aria-label="Đóng">✕</button>
+        <h2><span>❄</span> Merry Christmas <span>❄</span></h2>
+        <div id="wish"><p id="wish-text"></p></div>
+        <div id="strip">
+          <div id="thumbs"></div>
+          <span class="hearts" aria-hidden="true">♥ ♥</span>
+        </div>
+      </div>
+    </div>
+    <div id="lightbox" hidden>
+      <button id="lb-prev" aria-label="Ảnh trước">‹</button>
+      <img id="lb-img" alt="" />
+      <button id="lb-next" aria-label="Ảnh sau">›</button>
+      <button id="lb-close" aria-label="Đóng">✕</button>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>
