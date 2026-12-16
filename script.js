@@ -4,8 +4,8 @@ const NOEL_CFG = {
   lift: 0.07, /* đẩy cây lên cao (tỉ lệ chiều cao màn hình, 0 = như cũ) */
   spin: 0.1, /* tốc độ xoay cây (rad/giây, 0 = đứng yên) */
   photos: [ /* ảnh treo trên cây — bạn thay bằng ảnh của mình (đặt trong thư mục photos/) */
-    "photos/1.jpg", "photos/2.jpg", "photos/3.jpg",
-    "photos/4.jpg", "photos/5.jpg", "photos/6.jpg",
+    "photo1.jpg", "photo2.jpg", "photo3.jpg",
+    "photo4.jpg", "photo5.jpg", "photo6.jpg",
   ],
   notices: ["Xin chào bạn 👋", "Bạn hãy mở quà để xem lời nhắn 🎁", "Merry Christmas 🎄"],
   startDelay: 4200, /* ms chờ trước khi hiện thông báo 1 */
