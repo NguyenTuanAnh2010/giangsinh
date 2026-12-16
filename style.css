@@ -13,6 +13,14 @@ body {
 body {
   overflow: hidden;
 }
+html,
+body,
+#stage,
+.tp {
+  touch-action: none; /* để tự xử lý xoay + zoom 2 ngón */
+  user-select: none;
+  -webkit-user-select: none;
+}
 #stage {
   position: fixed;
   inset: 0;

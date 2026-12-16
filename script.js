@@ -4,8 +4,8 @@ const NOEL_CFG = {
   lift: 0.07, /* đẩy cây lên cao (tỉ lệ chiều cao màn hình, 0 = như cũ) */
   spin: 0.1, /* tốc độ xoay cây (rad/giây, 0 = đứng yên) */
   photos: [ /* ảnh treo trên cây — bạn thay bằng ảnh của mình (đặt trong thư mục photos/) */
-    "photo1.jpg", "photo2.jpg", "photo3.jpg",
-    "photo4.jpg", "photo5.jpg", "photo6.jpg",
+    "photos/1.jpg", "photos/2.jpg", "photos/3.jpg",
+    "photos/4.jpg", "photos/5.jpg", "photos/6.jpg",
   ],
   notices: ["Xin chào bạn 👋", "Bạn hãy mở quà để xem lời nhắn 🎁", "Merry Christmas 🎄"],
   startDelay: 4200, /* ms chờ trước khi hiện thông báo 1 */
@@ -1890,7 +1890,7 @@ function runPC() {
             tr = 1 - Math.pow(1 - clamp((t - 0.15) / 2.3, 0, 1), 3);
           treeG.scale.set(0.35 + 0.65 * tr, tr + 0.001, 0.35 + 0.65 * tr);
           treeG.visible = t > 0.12;
-          treeG.rotation.y = decor.rotation.y = lights.rotation.y = t * NOEL_CFG.spin;
+          treeG.rotation.y = decor.rotation.y = lights.rotation.y = t * NOEL_CFG.spin + NOEL_ROT.a;
           const dr = sstep(1.6, 3.1, t);
           decor.scale.setScalar(Math.max(0.001, dr));
           decor.visible = dr > 0;
@@ -1923,7 +1923,7 @@ function runPC() {
                   0.85;
             }
           });
-          giftsG.rotation.y = t * 0.12;
+          giftsG.rotation.y = t * 0.12 + NOEL_ROT.a;
           giftsG.visible = t > 2.3;
 
           for (const k in WX) WX[k] += (wxT[k] - WX[k]) * Math.min(1, dt * 1.8);
@@ -3022,12 +3022,13 @@ function runMobile() {
             g = c.getContext("2d");
           g.clearRect(0, 0, 1024, 256);
           g.font =
-            "700 104px 'Dancing Script','Segoe Script','Brush Script MT','Apple Chancery',cursive";
+            "700 120px 'Dancing Script','Segoe Script','Brush Script MT','Apple Chancery',cursive";
           g.textAlign = "center";
           g.textBaseline = "middle";
+          g.lineJoin = "round";
           for (const [b, col] of [
-            [44, "rgba(255,140,200,.9)"],
-            [20, "rgba(255,190,220,.9)"],
+            [44, "rgba(255,120,190,.95)"],
+            [20, "rgba(255,170,215,.95)"],
             [0, "#fff"],
           ]) {
             g.shadowColor = "rgba(255,150,205,1)";
@@ -3041,7 +3042,7 @@ function runMobile() {
                     return gr;
                   })()
                 : col;
-            g.fillText("Merry Christmas", 512, 134, 760);
+            g.fillText("Merry Christmas", 512, 132, 760);
           }
           signTex.needsUpdate = true;
         }
@@ -3051,17 +3052,21 @@ function runMobile() {
             .load("700 100px 'Dancing Script'", "Merry Christmas")
             .then(drawSign)
             .catch(() => {});
+        /* Chữ Merry Christmas cỡ lớn nằm sau cây thông (giống bản PC) */
         const sign = (() => {
           const m = new THREE.Mesh(
-            new THREE.PlaneGeometry(3.0, 0.75),
+            new THREE.PlaneGeometry(32, 8),
             new THREE.MeshBasicMaterial({
               map: signTex,
               transparent: true,
               depthWrite: false,
+              depthTest: true,
               toneMapped: false,
+              opacity: 0,
             }),
           );
-          m.position.set(0, 2.35, profileR(2.35) + 0.55);
+          m.position.set(0, BASE_Y + TREE_H * 0.97, -4.2);
+          m.renderOrder = -2;
           world.add(m);
           return m;
         })();
@@ -3849,7 +3854,7 @@ function runMobile() {
             tr = 1 - Math.pow(1 - clamp((t - 0.15) / 2.3, 0, 1), 3);
           treeG.scale.set(0.35 + 0.65 * tr, tr + 0.001, 0.35 + 0.65 * tr);
           treeG.visible = t > 0.12;
-          treeG.rotation.y = decor.rotation.y = lights.rotation.y = t * NOEL_CFG.spin;
+          treeG.rotation.y = decor.rotation.y = lights.rotation.y = t * NOEL_CFG.spin + NOEL_ROT.a;
           const dr = sstep(1.6, 3.1, t);
           decor.scale.setScalar(Math.max(0.001, dr));
           decor.visible = dr > 0;
@@ -3858,7 +3863,14 @@ function runMobile() {
           const sr = easeBack((t - 2.6) / 1);
           starG.scale.setScalar(Math.max(0.001, sr));
           sign.material.opacity = sstep(3.0, 3.8, t);
-          sign.position.y = 2.35 + Math.sin(t * 1.3) * 0.04;
+          sign.position.y = BASE_Y + TREE_H * 0.97 + Math.sin(t * 1.3) * 0.12;
+          {
+            /* chữ chiếm ~85% bề ngang khung nhìn, không to hơn bản PC */
+            const dz = CAMD * 0.98 + 4.2,
+              vw = (2 * Math.tan((23 * Math.PI) / 180) * dz * camera.aspect) / NOEL_ZOOM(),
+              k = Math.min(1, (0.85 * vw) / 0.74 / 32);
+            sign.scale.setScalar(k * (1 + 0.018 * Math.sin(t * 1.3)));
+          }
           const gg = clamp((t - 2.3) / 1.1, 0, 1);
           giftsG.children.forEach((g, i) => {
             const k = clamp(gg * 1.4 - i * 0.08, 0, 1);
@@ -3869,7 +3881,7 @@ function runMobile() {
             g.position.y =
               g.userData.h0 + (1 - easeBack(k)) * 6 * (k < 1 ? 1 : 0);
           });
-          giftsG.rotation.y = t * 0.12;
+          giftsG.rotation.y = t * 0.12 + NOEL_ROT.a;
           giftsG.visible = t > 2.3;
 
           for (const k in WX) WX[k] += (wxT[k] - WX[k]) * Math.min(1, dt * 1.2);
@@ -4195,10 +4207,22 @@ function runMobile() {
 }
 
 /* ===================== PHÓNG TO CÂY (zoom quanh gốc cây) ===================== */
-function NOEL_ZOOM() {
+const NOEL_PINCH = { v: 1 }; /* hệ số zoom do người dùng (2 ngón / lăn chuột) */
+const NOEL_ROT = { a: 0, vel: 0 }; /* góc xoay do người dùng kéo */
+let NOEL_VIEW = null;
+function NOEL_BASE() {
   return MOBILE ? NOEL_CFG.zoom.mobile : NOEL_CFG.zoom.pc;
 }
+function NOEL_ZOOM() {
+  return NOEL_BASE() * NOEL_PINCH.v;
+}
+function NOEL_APPLY() {
+  if (!NOEL_VIEW) return;
+  NOEL_SETVIEW(...NOEL_VIEW);
+  NOEL_VIEW[0].updateProjectionMatrix();
+}
 function NOEL_SETVIEW(camera, target, camd, w, h, yoff) {
+  NOEL_VIEW = [camera, target, camd, w, h, yoff];
   yoff += h * NOEL_CFG.lift; /* đẩy cây lên cao */
   camera.setViewOffset(w, h, 0, yoff, w, h);
   const z = NOEL_ZOOM();
@@ -4303,9 +4327,13 @@ function initNoelUI() {
     wishEl.textContent = C.wishes.join("\n");
     wishEl.classList.remove("typing");
   };
-  function showCard() {
+  function showCard(instant) {
     wrap.hidden = false;
-    runWish();
+    if (instant) {
+      clearTimeout(typer);
+      wishEl.textContent = C.wishes.join("\n");
+      wishEl.classList.remove("typing");
+    } else runWish();
     $("card-close").focus({ preventScroll: true });
   }
   function hideCard() {
@@ -4376,6 +4404,10 @@ function initNoelUI() {
     v2 = new THREE.Vector3(),
     right = new THREE.Vector3();
   window.NOEL_TICK = function () {
+    if (!drag && Math.abs(NOEL_ROT.vel) > 0.0002) {
+      NOEL_ROT.a += NOEL_ROT.vel;
+      NOEL_ROT.vel *= 0.94;
+    }
     const cam = N.camera,
       w = innerWidth,
       h = innerHeight,
@@ -4394,6 +4426,75 @@ function initNoelUI() {
       el.classList.toggle("on", ready && front && v.z < 1);
     });
   };
+
+  /* ---- xoay cây bằng chuột / ngón tay; zoom bằng 2 ngón (ảnh vẫn ghim trên cây) ---- */
+  const ptrs = new Map();
+  let drag = null,
+    dragged = false,
+    multi = false,
+    pinch0 = null;
+  const dist2 = () => {
+    const [a, b] = [...ptrs.values()];
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  };
+  function setZoom(m) {
+    const b = NOEL_BASE();
+    NOEL_PINCH.v = Math.min(Math.max(m, 1 / b), 3.2 / b);
+    NOEL_APPLY();
+  }
+  addEventListener("pointerdown", (e) => {
+    if (e.target.closest && e.target.closest("#card-wrap,#lightbox,#music")) return;
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ptrs.size === 1) {
+      drag = { id: e.pointerId, x0: e.clientX, last: e.clientX };
+      NOEL_ROT.vel = 0;
+    } else if (ptrs.size === 2) {
+      multi = dragged = true;
+      drag = null;
+      pinch0 = { d: dist2() || 1, z: NOEL_PINCH.v };
+    }
+  });
+  addEventListener("pointermove", (e) => {
+    const p = ptrs.get(e.pointerId);
+    if (!p) return;
+    p.x = e.clientX;
+    p.y = e.clientY;
+    if (ptrs.size >= 2 && pinch0) setZoom((pinch0.z * dist2()) / pinch0.d);
+    else if (drag && e.pointerId === drag.id) {
+      if (Math.abs(e.clientX - drag.x0) > 8) dragged = true;
+      if (dragged) {
+        const d = (e.clientX - drag.last) * 0.009;
+        NOEL_ROT.a += d;
+        NOEL_ROT.vel = Math.max(-0.15, Math.min(0.15, d));
+      }
+      drag.last = e.clientX;
+    }
+  });
+  const endPtr = (e) => {
+    if (!ptrs.delete(e.pointerId)) return;
+    if (ptrs.size < 2) pinch0 = null;
+    if (ptrs.size === 1) {
+      const [id, p] = [...ptrs][0];
+      drag = { id, x0: p.x, last: p.x };
+    } else if (ptrs.size === 0) {
+      drag = null;
+      setTimeout(() => (dragged = multi = false), 60);
+    }
+  };
+  addEventListener("pointerup", endPtr);
+  addEventListener("pointercancel", endPtr);
+  addEventListener("click", (e) => {
+    if (dragged || multi) (e.stopPropagation(), e.preventDefault()); /* kéo xong không bị tính là bấm */
+  }, true);
+  addEventListener("wheel", (e) => {
+    if (!wrap.hidden || !lb.hidden) return;
+    if (e.ctrlKey) e.preventDefault();
+    setZoom(NOEL_PINCH.v * Math.exp(-e.deltaY * 0.0012));
+  }, { passive: false });
+  document.addEventListener("gesturestart", (e) => e.preventDefault(), { passive: false }); /* iOS */
+  document.addEventListener("touchmove", (e) => {
+    if (e.touches.length > 1) e.preventDefault();
+  }, { passive: false });
 
   /* ---- hộp quà: bấm để mở ---- */
   const ray = new THREE.Raycaster(),
@@ -4436,7 +4537,13 @@ function initNoelUI() {
       setTimeout(() => s.remove(), 1000);
     }
   }
+  let opened = false;
   function openGift(g) {
+    if (opened) {
+      showCard(true); /* từ lần thứ hai: ra thẳng thiệp, không chạy lại */
+      return;
+    }
+    opened = true;
     g.userData.opening = performance.now();
     opening.add(g);
     requestAnimationFrame(animGifts);
@@ -4444,7 +4551,7 @@ function initNoelUI() {
     timers.forEach(clearTimeout);
     dismiss(hintToast);
     setTimeout(() => {
-      showCard();
+      if (wrap.hidden) showCard();
       if (!greeted) {
         greeted = true;
         setTimeout(() => toast(C.notices[2], 4500), 600);
@@ -4454,6 +4561,7 @@ function initNoelUI() {
   let down = null;
   addEventListener("pointerdown", (e) => (down = { x: e.clientX, y: e.clientY }));
   addEventListener("pointerup", (e) => {
+    if (multi || dragged) return;
     if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 12) return;
     down = null;
     if (!wrap.hidden || !lb.hidden || (e.target.closest && e.target.closest("button"))) return;
@@ -4484,6 +4592,7 @@ function initNoelUI() {
       g.scale.setScalar(1);
     });
     greeted = false;
+    opened = false;
     startSeq();
   }
   const rb = $("replay");
