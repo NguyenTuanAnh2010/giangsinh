@@ -11,10 +11,8 @@ const NOEL_CFG = {
   startDelay: 4200, /* ms chờ trước khi hiện thông báo 1 */
   wishes: [ /* lời chúc chạy trong tấm thiệp, mỗi phần tử là một dòng */
     "Gửi bạn thân yêu,",
-    "Giáng sinh năm nay mình chỉ muốn nói rằng",
-    "được quen bạn là một món quà tuyệt vời.",
-    "Chúc bạn an lành, thật nhiều niềm vui,",
-    "và mọi điều bạn mong ước sẽ thành sự thật.",
+    "Giáng sinh năm nay mình chỉ muốn nói rằng, được quen bạn là một món quà tuyệt vời.",
+    "Chúc bạn an lành, thật nhiều niềm vui, và mọi điều bạn mong ước sẽ thành sự thật.",
     "Merry Christmas! ❤",
   ],
 };
@@ -3065,7 +3063,7 @@ function runMobile() {
               opacity: 0,
             }),
           );
-          m.position.set(0, BASE_Y + TREE_H * 0.97, -4.2);
+          m.position.set(0, BASE_Y + TREE_H * 1.1, -4.2);
           m.renderOrder = -2;
           world.add(m);
           return m;
@@ -3863,7 +3861,7 @@ function runMobile() {
           const sr = easeBack((t - 2.6) / 1);
           starG.scale.setScalar(Math.max(0.001, sr));
           sign.material.opacity = sstep(3.0, 3.8, t);
-          sign.position.y = BASE_Y + TREE_H * 0.97 + Math.sin(t * 1.3) * 0.12;
+          sign.position.y = BASE_Y + TREE_H * 1.1 + Math.sin(t * 1.3) * 0.12
           {
             /* chữ chiếm ~85% bề ngang khung nhìn, không to hơn bản PC */
             const dz = CAMD * 0.98 + 4.2,
