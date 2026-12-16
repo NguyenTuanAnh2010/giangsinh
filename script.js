@@ -4,21 +4,30 @@ const NOEL_CFG = {
   lift: 0.07, /* đẩy cây lên cao (tỉ lệ chiều cao màn hình, 0 = như cũ) */
   spin: 0.1, /* tốc độ xoay cây (rad/giây, 0 = đứng yên) */
   photos: [ /* ảnh treo trên cây — bạn thay bằng ảnh của mình (đặt trong thư mục photos/) */
-    "photo1.jpg", "photo2.jpg", "photo3.jpg",
-    "photo4.jpg", "photo5.jpg", "photo6.jpg",
+    "photos/1.jpg", "photos/2.jpg", "photos/3.jpg",
+    "photos/4.jpg", "photos/5.jpg", "photos/6.jpg",
   ],
+  name: "Bạn thân yêu", /* tên người nhận chạy quanh cây (khi dùng Firebase sẽ lấy từ tài khoản) */
+  firebase: {
+    apiKey: "AIzaSyDf8S04tXohLbd5K37nMypK2jg84pLgDXQ",
+    authDomain: "merrychristmas-55398.firebaseapp.com",
+    projectId: "merrychristmas-55398",
+    storageBucket: "merrychristmas-55398.firebasestorage.app",
+    messagingSenderId: "761134727255",
+    appId: "1:761134727255:web:b5a0f95ca250d44a54e312",
+  },
   notices: ["Xin chào bạn 👋", "Bạn hãy mở quà để xem lời nhắn 🎁", "Merry Christmas 🎄"],
   startDelay: 4200, /* ms chờ trước khi hiện thông báo 1 */
   wishes: [ /* lời chúc chạy trong tấm thiệp, mỗi phần tử là một dòng */
     "Gửi bạn thân yêu,",
-    "Giáng sinh năm nay mình chỉ muốn nói rằng, được quen bạn là một món quà tuyệt vời.",
+    "Giáng sinh năm nay mình chỉ muốn nói rằng: được quen bạn là một món quà tuyệt vời.",
     "Chúc bạn an lành, thật nhiều niềm vui, và mọi điều bạn mong ước sẽ thành sự thật.",
     "Merry Christmas! ❤",
   ],
 };
 
 /* Âm thanh dùng chung cho cả hai bản (mã gốc giữ nguyên, chỉ trỏ AUDIO_SRC về đây) */
-const AUDIO_DATA = "last-christmas.mp3";
+const AUDIO_DATA = "last-christmas.mp3"
 
 /* Nhận diện thiết bị: điện thoại / máy tính bảng -> bản điện thoại, còn lại -> bản PC */
 function isMobileDevice() {
@@ -3861,7 +3870,7 @@ function runMobile() {
           const sr = easeBack((t - 2.6) / 1);
           starG.scale.setScalar(Math.max(0.001, sr));
           sign.material.opacity = sstep(3.0, 3.8, t);
-          sign.position.y = BASE_Y + TREE_H * 1.1 + Math.sin(t * 1.3) * 0.12
+          sign.position.y = BASE_Y + TREE_H * 1.1 + Math.sin(t * 1.3) * 0.12;
           {
             /* chữ chiếm ~85% bề ngang khung nhìn, không to hơn bản PC */
             const dz = CAMD * 0.98 + 4.2,
@@ -4401,7 +4410,50 @@ function initNoelUI() {
   const v = new THREE.Vector3(),
     v2 = new THREE.Vector3(),
     right = new THREE.Vector3();
+  /* ---- tên người nhận chạy vòng quanh cây: quỹ đạo riêng, KHÔNG xoay theo thao tác kéo cây ---- */
+  let ringMesh = null;
+  const ringName = (C.name || "").trim();
+  if (ringName) {
+    const cv = document.createElement("canvas"),
+      g = cv.getContext("2d"),
+      tex = new THREE.CanvasTexture(cv);
+    cv.width = 2048;
+    cv.height = 128;
+    const draw = () => {
+      g.clearRect(0, 0, 2048, 128);
+      g.font = "700 84px 'Dancing Script','Segoe Script','Brush Script MT',cursive";
+      g.textBaseline = "middle";
+      g.textAlign = "left";
+      const unit = ringName + "   ✦   ",
+        uw = g.measureText(unit).width,
+        n = Math.max(2, Math.round(2048 / uw));
+      g.save();
+      g.scale(2048 / (n * uw), 1);
+      g.shadowColor = "rgba(255,190,90,1)";
+      g.shadowBlur = 18;
+      g.fillStyle = "#fff3c4";
+      for (let i = 0; i < n; i++) g.fillText(unit, i * uw, 68);
+      g.restore();
+      tex.needsUpdate = true;
+    };
+    draw();
+    if (document.fonts && document.fonts.load)
+      document.fonts.load("700 84px 'Dancing Script'", ringName).then(draw).catch(() => {});
+    const y = N.BASE_Y + N.TREE_H * 0.8,
+      R = Math.max(N.profileR(y) * 1.15 + 0.6, 1.3);
+    ringMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(R, R, (2 * Math.PI * R) / 16, 72, 1, true),
+      new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false, opacity: 0 }),
+    );
+    ringMesh.position.y = y;
+    N.scene.add(ringMesh);
+  }
   window.NOEL_TICK = function () {
+    if (ringMesh) {
+      const tt = N.getT();
+      ringMesh.rotation.y = calm ? 0 : tt * 0.45;
+      ringMesh.material.opacity = Math.min(1, Math.max(0, tt - 3.4)) * (N.treeG.visible ? 1 : 0);
+    }
     if (!drag && Math.abs(NOEL_ROT.vel) > 0.0002) {
       NOEL_ROT.a += NOEL_ROT.vel;
       NOEL_ROT.vel *= 0.94;
@@ -4441,7 +4493,7 @@ function initNoelUI() {
     NOEL_APPLY();
   }
   addEventListener("pointerdown", (e) => {
-    if (e.target.closest && e.target.closest("#card-wrap,#lightbox,#music")) return;
+    if (e.target.closest && e.target.closest("#card-wrap,#lightbox,#music,#gear,#auth-wrap,#edit-wrap")) return;
     ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (ptrs.size === 1) {
       drag = { id: e.pointerId, x0: e.clientX, last: e.clientX };
@@ -4485,7 +4537,7 @@ function initNoelUI() {
     if (dragged || multi) (e.stopPropagation(), e.preventDefault()); /* kéo xong không bị tính là bấm */
   }, true);
   addEventListener("wheel", (e) => {
-    if (!wrap.hidden || !lb.hidden) return;
+    if (!wrap.hidden || !lb.hidden || e.target.closest("#auth-wrap,#edit-wrap")) return;
     if (e.ctrlKey) e.preventDefault();
     setZoom(NOEL_PINCH.v * Math.exp(-e.deltaY * 0.0012));
   }, { passive: false });
@@ -4562,7 +4614,7 @@ function initNoelUI() {
     if (multi || dragged) return;
     if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 12) return;
     down = null;
-    if (!wrap.hidden || !lb.hidden || (e.target.closest && e.target.closest("button"))) return;
+    if (!wrap.hidden || !lb.hidden || (e.target.closest && e.target.closest("button,#edit-wrap,#auth-wrap"))) return;
     const g = pickGift(e.clientX, e.clientY);
     if (g) openGift(g);
   });
@@ -4598,7 +4650,252 @@ function initNoelUI() {
   startSeq();
 }
 
+/* ===================== TÀI KHOẢN + FIREBASE (Auth + Firestore) ===================== */
+function initAccount(onReady) {
+  const $ = (id) => document.getElementById(id),
+    MAXP = 8;
+  if (!window.firebase) {
+    alert("Không tải được thư viện Firebase. Hãy kiểm tra kết nối mạng rồi tải lại trang.");
+    return;
+  }
+  firebase.initializeApp(NOEL_CFG.firebase);
+  const auth = firebase.auth(),
+    db = firebase.firestore(),
+    wrap = $("auth-wrap"),
+    err = $("au-err"),
+    inName = $("au-name"),
+    inPass = $("au-pass"),
+    link = new URLSearchParams(location.search).get("u") || "";
+  let user = null,
+    card = {},
+    photos = [];
+
+  /* Tên tài khoản -> email nội bộ (Firebase Auth cần email). Dùng SHA-256 để hỗ trợ tiếng Việt có dấu */
+  async function emailOf(name) {
+    const n = "noel:" + name.trim().normalize("NFC").toLowerCase(),
+      bytes = new TextEncoder().encode(n);
+    let hex;
+    if (window.crypto && crypto.subtle) {
+      const buf = await crypto.subtle.digest("SHA-256", bytes);
+      hex = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    } else hex = [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
+    return "u" + hex.slice(0, 40) + "@noelcard.app";
+  }
+  const loginBtn = $("au-login"),
+    signupBtn = $("au-signup"),
+    idleLabels = new Map([
+      [loginBtn, loginBtn.textContent],
+      [signupBtn, signupBtn.textContent],
+    ]);
+  const say = (t) => (err.textContent = t || "");
+  function busy(activeButton = null) {
+    [loginBtn, signupBtn].forEach((button) => {
+      const loading = button === activeButton;
+      button.disabled = !!activeButton;
+      button.classList.toggle("is-loading", loading);
+      button.textContent = loading
+        ? button === loginBtn
+          ? "Đang đăng nhập…"
+          : "Đang tạo tài khoản…"
+        : idleLabels.get(button);
+    });
+    wrap.setAttribute("aria-busy", activeButton ? "true" : "false");
+  }
+  function msg(e) {
+    const c = (e && e.code) || "";
+    if (/wrong-password|invalid-credential|user-not-found|invalid-login/.test(c)) return "Sai tên tài khoản hoặc mật khẩu.";
+    if (c.includes("email-already-in-use")) return "Tên tài khoản này đã có người dùng, hãy chọn tên khác.";
+    if (c.includes("weak-password")) return "Mật khẩu cần tối thiểu 6 ký tự.";
+    if (c.includes("network")) return "Mất kết nối mạng, hãy thử lại.";
+    if (c.includes("too-many")) return "Thử quá nhiều lần, hãy đợi một lát rồi thử lại.";
+    if (c.includes("operation-not-allowed")) return "Chưa bật đăng nhập Email/Password trong Firebase.";
+    if (c.includes("operation-not-supported")) return "Hãy mở trang qua http/https (Live Server, Firebase Hosting), không mở trực tiếp file.";
+    return "Có lỗi: " + (e && e.message ? e.message : c);
+  }
+
+  /* ---- vào thiệp ---- */
+  async function enter(u, isNew) {
+    user = u;
+    const ref = db.collection("cards").doc(u.uid),
+      [d, ps] = await Promise.all([ref.get(), ref.collection("photos").orderBy("n").get()]);
+    card = d.exists ? d.data() : {};
+    photos = ps.docs.map((x) => ({ id: x.id, d: x.data().d }));
+    NOEL_CFG.name = card.to || "";
+    if (card.wishes && card.wishes.trim()) NOEL_CFG.wishes = card.wishes.split("\n");
+    NOEL_CFG.photos = photos.map((p) => p.d);
+    wrap.hidden = true;
+    $("gear").hidden = false;
+    onReady();
+    if (isNew || (!photos.length && !card.wishes)) openEditor();
+  }
+  async function login() {
+    const n = inName.value.trim();
+    if (!n || !inPass.value) return say("Hãy nhập tên tài khoản và mật khẩu.");
+    say("");
+    busy(loginBtn);
+    try {
+      const c = await auth.signInWithEmailAndPassword(await emailOf(n), inPass.value);
+      await enter(c.user, false);
+    } catch (e) {
+      say(msg(e));
+      busy();
+    }
+  }
+  async function signup() {
+    const n = inName.value.trim();
+    if (!n) return say("Hãy nhập tên tài khoản.");
+    if (inPass.value.length < 6) return say("Mật khẩu cần tối thiểu 6 ký tự.");
+    say("");
+    busy(signupBtn);
+    try {
+      const c = await auth.createUserWithEmailAndPassword(await emailOf(n), inPass.value);
+      await db.collection("cards").doc(c.user.uid).set({ name: n, to: "", wishes: "", updated: Date.now() });
+      await enter(c.user, true);
+    } catch (e) {
+      say(msg(e));
+      busy();
+    }
+  }
+  $("au-login").onclick = login;
+  $("au-signup").onclick = signup;
+  inPass.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") login();
+  });
+
+  /* ---- trình chỉnh sửa: tên người nhận, lời chúc, ảnh ---- */
+  let list = [],
+    removed = [];
+  const grid = $("ed-grid");
+  function renderEdit() {
+    grid.textContent = "";
+    list.forEach((p, i) => {
+      const box = document.createElement("div"),
+        im = new Image(),
+        x = document.createElement("button");
+      box.className = "ep";
+      im.src = p.d;
+      im.alt = "Ảnh " + (i + 1);
+      x.textContent = "✕";
+      x.setAttribute("aria-label", "Xóa ảnh " + (i + 1));
+      x.onclick = () => {
+        if (p.id) removed.push(p.id);
+        list.splice(i, 1);
+        renderEdit();
+      };
+      box.append(im, x);
+      grid.appendChild(box);
+    });
+    $("ed-count").textContent = list.length + "/" + MAXP + " ảnh";
+    $("ed-file").disabled = list.length >= MAXP;
+  }
+  function openEditor() {
+    list = photos.map((p) => ({ id: p.id, d: p.d }));
+    removed = [];
+    $("ed-to").value = card.to || "";
+    $("ed-wish").value = card.wishes || NOEL_CFG.wishes.join("\n");
+    $("ed-msg").textContent = "";
+    renderEdit();
+    $("edit-wrap").hidden = false;
+  }
+  function compress(file) {
+    return new Promise((res, rej) => {
+      const url = URL.createObjectURL(file),
+        im = new Image();
+      im.onload = () => {
+        const k = Math.min(1, 720 / Math.max(im.width, im.height)),
+          c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(im.width * k));
+        c.height = Math.max(1, Math.round(im.height * k));
+        c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        res(c.toDataURL("image/jpeg", 0.72));
+      };
+      im.onerror = () => rej(new Error("Không đọc được ảnh"));
+      im.src = url;
+    });
+  }
+  $("ed-file").onchange = async (e) => {
+    const files = [...e.target.files].slice(0, MAXP - list.length);
+    e.target.value = "";
+    $("ed-msg").textContent = "Đang xử lý ảnh...";
+    try {
+      for (const f of files) list.push({ id: null, d: await compress(f) });
+      $("ed-msg").textContent = "";
+    } catch (x) {
+      $("ed-msg").textContent = x.message;
+    }
+    renderEdit();
+  };
+  $("gear").onclick = openEditor;
+  $("ed-close").onclick = () => ($("edit-wrap").hidden = true);
+  $("ed-save").onclick = async () => {
+    const ref = db.collection("cards").doc(user.uid),
+      b = db.batch();
+    b.set(ref, { name: card.name || "", to: $("ed-to").value.trim(), wishes: $("ed-wish").value.trim(), updated: Date.now() }, { merge: true });
+    removed.forEach((id) => b.delete(ref.collection("photos").doc(id)));
+    list.forEach((p, i) => {
+      if (p.id) b.update(ref.collection("photos").doc(p.id), { n: i });
+      else b.set(ref.collection("photos").doc(), { d: p.d, n: i });
+    });
+    $("ed-save").disabled = true;
+    $("ed-msg").textContent = "Đang lưu...";
+    try {
+      await b.commit();
+      location.reload();
+    } catch (e) {
+      $("ed-msg").textContent = "Lưu thất bại: " + (e.message || e.code);
+      $("ed-save").disabled = false;
+    }
+  };
+  $("ed-link").onclick = async () => {
+    const url = location.origin + location.pathname + "?u=" + encodeURIComponent(card.name || "");
+    try {
+      await navigator.clipboard.writeText(url);
+      $("ed-msg").textContent = "Đã sao chép link. Người nhận mở link và nhập mật khẩu của tài khoản này.";
+    } catch (_) {
+      prompt("Sao chép link này:", url);
+    }
+  };
+  $("ed-out").onclick = async () => {
+    await auth.signOut();
+    location.href = location.pathname;
+  };
+
+  /* ---- khởi động: đã đăng nhập thì vào luôn, chưa thì hiện màn hình đăng nhập ---- */
+  (async () => {
+    const u0 = await new Promise((r) => {
+      const off = auth.onAuthStateChanged((x) => (off(), r(x)));
+    });
+    if (u0 && (!link || u0.email === (await emailOf(link)))) {
+      try {
+        return await enter(u0, false);
+      } catch (e) {
+        /* lỗi đọc dữ liệu -> quay về màn hình đăng nhập */
+      }
+    }
+    if (u0) await auth.signOut();
+    if (link) inName.value = link;
+    wrap.hidden = false;
+    (link ? inPass : inName).focus();
+  })();
+}
+
 const MOBILE = isMobileDevice();
 document.body.classList.add(MOBILE ? "mobile" : "pc");
-(MOBILE ? runMobile : runPC)();
-initNoelUI();
+
+/* gõ chữ trong ô nhập thì không kích hoạt phím tắt (Space, R...) */
+addEventListener("keydown", (e) => {
+  if (e.target.matches && e.target.matches("input,textarea")) e.stopPropagation();
+}, true);
+
+function startExperience() {
+  if (NOEL_CFG.name && NOEL_CFG.name.trim()) NOEL_CFG.notices[0] = "Xin chào " + NOEL_CFG.name.trim() + " 👋";
+  const veil = document.getElementById("veil"); /* chạy lại hiệu ứng mở màn */
+  veil.style.animation = "none";
+  void veil.offsetWidth;
+  veil.style.animation = "";
+  (MOBILE ? runMobile : runPC)();
+  initNoelUI();
+}
+if (NOEL_CFG.firebase && NOEL_CFG.firebase.apiKey) initAccount(startExperience);
+else startExperience();

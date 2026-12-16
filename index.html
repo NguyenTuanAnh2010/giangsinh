@@ -29,6 +29,37 @@
     </div>
     <p id="hint" hidden>Chạm vào màn hình để bật nhạc nền</p>
     <button id="music" aria-label="Tắt nhạc">🔊</button>
+    <button id="gear" hidden aria-label="Chỉnh sửa thiệp">⚙</button>
+    <div id="auth-wrap" hidden>
+      <div id="auth" role="dialog" aria-label="Đăng nhập">
+        <h2>🎄 Thiệp Giáng sinh</h2>
+        <p>Nhập tên tài khoản và mật khẩu để mở thiệp, hoặc tạo tài khoản mới để làm thiệp tặng người thân.</p>
+        <input id="au-name" type="text" autocomplete="username" placeholder="Tên tài khoản" maxlength="40" />
+        <input id="au-pass" type="password" autocomplete="current-password" placeholder="Mật khẩu (từ 6 ký tự)" />
+        <p id="au-err" role="alert"></p>
+        <div class="row">
+          <button id="au-login">Đăng nhập</button>
+          <button id="au-signup">Tạo tài khoản</button>
+        </div>
+      </div>
+    </div>
+    <div id="edit-wrap" hidden>
+      <div id="edit" role="dialog" aria-label="Chỉnh sửa thiệp">
+        <h2>Chỉnh sửa thiệp</h2>
+        <label>Tên người được chúc <input id="ed-to" type="text" maxlength="30" placeholder="Ví dụ: Băng Băng" /></label>
+        <label>Lời chúc (mỗi dòng một câu) <textarea id="ed-wish" rows="6"></textarea></label>
+        <div class="lab">Ảnh treo trên cây <span id="ed-count"></span></div>
+        <div id="ed-grid"></div>
+        <label class="file">＋ Thêm ảnh <input id="ed-file" type="file" accept="image/*" multiple hidden /></label>
+        <p id="ed-msg" role="status"></p>
+        <div class="row">
+          <button id="ed-save">Lưu</button>
+          <button id="ed-link">Sao chép link</button>
+          <button id="ed-close">Đóng</button>
+          <button id="ed-out">Đăng xuất</button>
+        </div>
+      </div>
+    </div>
     <div id="photos"></div>
     <div id="toasts" aria-live="polite"></div>
     <div id="card-wrap" hidden>
@@ -49,6 +80,9 @@
       <button id="lb-close" aria-label="Đóng">✕</button>
     </div>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
     <script src="script.js"></script>
     <script>
       console.log("This edited and compiled version is copyrighted by Nguyen Tuan Anh.")
