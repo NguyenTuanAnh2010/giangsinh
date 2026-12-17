@@ -28,6 +28,16 @@
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
+    <script>
+      if (new URLSearchParams(location.search).get("share")) {
+        document.getElementById("loading").hidden = false;
+        setTimeout(function () {
+          var box = document.getElementById("loading");
+          if (!box.classList.contains("err"))
+            document.getElementById("ld-text").textContent = "Mạng hơi chậm, bạn chờ thêm chút nhé…";
+        }, 8000);
+      }
+    </script>
     <div id="stage">
       <div id="tint"></div>
       <canvas id="gl"></canvas>
@@ -99,14 +109,4 @@
   <p id="ld-text">Đang gói quà cho bạn…</p>
   <button id="ld-retry" hidden onclick="location.reload()">Thử lại</button>
 </div>
-<script>
-  if (new URLSearchParams(location.search).get("share")) {
-    document.getElementById("loading").hidden = false;
-    setTimeout(function () {
-      var box = document.getElementById("loading");
-      if (!box.classList.contains("err"))
-        document.getElementById("ld-text").textContent = "Mạng hơi chậm, bạn chờ thêm chút nhé…";
-    }, 8000);
-  }
-</script>
 </html>
