@@ -4731,6 +4731,7 @@ function initAccount(onReady) {
     card = d.exists ? d.data() : {};
     photos = ps.docs.map((x) => ({ id: x.id, d: x.data().d }));
     NOEL_CFG.name = card.to || "";
+    NOEL_CFG.from = card.from || "";
     if (window.NOEL_SET_RING_NAME) window.NOEL_SET_RING_NAME(NOEL_CFG.name);
     if (card.wishes && card.wishes.trim()) NOEL_CFG.wishes = card.wishes.split("\n");
     NOEL_CFG.photos = photos.map((p) => p.d);
@@ -4760,7 +4761,7 @@ function initAccount(onReady) {
     busy(signupBtn);
     try {
       const c = await auth.createUserWithEmailAndPassword(await emailOf(n), inPass.value);
-      await db.collection("cards").doc(c.user.uid).set({ name: n, to: "", wishes: "", updated: Date.now() });
+      await db.collection("cards").doc(c.user.uid).set({ name: n, from: "", to: "", wishes: "", updated: Date.now() });
       await enter(c.user, true);
     } catch (e) {
       say(msg(e));
@@ -4802,6 +4803,7 @@ function initAccount(onReady) {
   function openEditor() {
     list = photos.map((p) => ({ id: p.id, d: p.d }));
     removed = [];
+    $("ed-from").value = card.from || "";
     $("ed-to").value = card.to || "";
     $("ed-wish").value = card.wishes || NOEL_CFG.wishes.join("\n");
     $("ed-msg").textContent = "";
@@ -4842,7 +4844,7 @@ function initAccount(onReady) {
   $("ed-save").onclick = async () => {
     const ref = db.collection("cards").doc(user.uid),
       b = db.batch();
-    b.set(ref, { name: card.name || "", to: $("ed-to").value.trim(), wishes: $("ed-wish").value.trim(), updated: Date.now() }, { merge: true });
+    b.set(ref, { name: card.name || "", from: $("ed-from").value.trim(), to: $("ed-to").value.trim(), wishes: $("ed-wish").value.trim(), updated: Date.now() }, { merge: true });
     removed.forEach((id) => b.delete(ref.collection("photos").doc(id)));
     list.forEach((p, i) => {
       if (p.id) b.update(ref.collection("photos").doc(p.id), { n: i });
@@ -4852,6 +4854,7 @@ function initAccount(onReady) {
       const shareRef = db.collection("sharedCards").doc(card.shareId);
       b.set(shareRef, {
         ownerUid: user.uid,
+        from: $("ed-from").value.trim(),
         to: $("ed-to").value.trim(),
         wishes: $("ed-wish").value.trim(),
         photoCount: list.length,
@@ -4924,6 +4927,7 @@ function initAccount(onReady) {
       batch.set(ownerRef, { shareId: token }, { merge: true });
       batch.set(shareRef, {
         ownerUid: user.uid,
+        from: $("ed-from").value.trim(),
         to: $("ed-to").value.trim(),
         wishes: $("ed-wish").value.trim(),
         photoCount: list.length,
@@ -4979,6 +4983,8 @@ addEventListener("keydown", (e) => {
 function startExperience() {
   if (NOEL_CFG.name && NOEL_CFG.name.trim()) NOEL_CFG.notices[0] = "Xin chào " + NOEL_CFG.name.trim() + " 👋";
   const veil = document.getElementById("veil");
+  const from = (NOEL_CFG.from || "").trim();
+  document.getElementById("veil-from").textContent = from ? "Món quà từ " + from : "Một món quà dành cho bạn";
   veil.classList.add("play"); /* màn mở đầu */
   setTimeout(function () {
     (MOBILE ? runMobile : runPC)(); /* dựng cây sau lời chào để thấy cây mọc lên */
@@ -4998,6 +5004,7 @@ async function startSharedCard(shareId) {
   const shared = snapshot.data(),
     count = Number(shared.photoCount) || 0;
   NOEL_CFG.name = (shared.to || "").trim();
+  NOEL_CFG.from = shared.from || "";
   if (shared.wishes && shared.wishes.trim()) NOEL_CFG.wishes = shared.wishes.split("\n");
   NOEL_CFG.photos = photoSnapshot.docs
     .map((photo) => photo.data())

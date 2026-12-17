@@ -48,7 +48,7 @@
       <canvas id="gl"></canvas>
     </div>
     <div id="veil">
-      <p id="veil-from">Món quà từ Tuấn Anh</p>
+      <p id="veil-from"></p>
       <p id="veil-xmas">Merry Christmas</p>
     </div>
     <p id="hint" hidden>Chạm vào màn hình để bật nhạc nền</p>
@@ -70,6 +70,7 @@
     <div id="edit-wrap" hidden>
       <div id="edit" role="dialog" aria-label="Chỉnh sửa thiệp">
         <h2>Chỉnh sửa thiệp</h2>
+        <label>Tên người gửi <input id="ed-from" type="text" maxlength="30" placeholder="Ví dụ: Tuấn Anh" /></label>
         <label>Tên người được chúc <input id="ed-to" type="text" maxlength="30" placeholder="Ví dụ: Băng Băng" /></label>
         <label>Lời chúc (mỗi dòng một câu) <textarea id="ed-wish" rows="6"></textarea></label>
         <div class="lab">Ảnh treo trên cây <span id="ed-count"></span></div>
