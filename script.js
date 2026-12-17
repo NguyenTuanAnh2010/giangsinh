@@ -5011,8 +5011,23 @@ async function startSharedCard(shareId) {
     .filter((photo) => Number.isInteger(photo.n) && photo.n < count)
     .sort((a, b) => a.n - b.n)
     .map((photo) => photo.d);
-  startExperience();
-  document.getElementById("loading").hidden = true;
+  /* chờ người nhận bấm: trình duyệt chỉ cho bật toàn màn hình sau một cú chạm */
+  const box = document.getElementById("loading"),
+    btn = document.getElementById("ld-retry");
+  box.classList.add("err"); /* dừng lắc, không bị câu "mạng chậm" ghi đè */
+  document.getElementById("ld-text").textContent = "Bạn có một món quà!";
+  btn.textContent = "🎁 Mở quà";
+  btn.hidden = false;
+  btn.onclick = () => {
+    const el = document.documentElement,
+      full = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (full) {
+      const p = full.call(el);
+      if (p && p.catch) p.catch(() => {});
+    }
+    box.hidden = true;
+    startExperience();
+  };
 }
 
 function showLoadError(msg) {
