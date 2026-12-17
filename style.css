@@ -34,8 +34,7 @@ body,
 }
 
 #tint,
-#gl,
-#veil {
+#gl {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -47,27 +46,68 @@ body,
   display: block;
 }
 
+/* Màn mở đầu: lời đề tặng, rồi Merry Christmas */
 #veil {
-  background: repeating-linear-gradient(90deg,
-      rgba(255, 247, 252, 0.62) 0 22px,
-      rgba(232, 222, 244, 0.4) 22px 44px);
-  -webkit-backdrop-filter: blur(26px);
-  backdrop-filter: blur(26px);
-  animation: veil 4s cubic-bezier(0.3, 0.1, 0.4, 1) forwards;
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  background: radial-gradient(ellipse at 50% 45%, #173a2c, #0d0a10 70%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
 }
 
-@keyframes veil {
-  0% {
-    opacity: 1;
-    -webkit-backdrop-filter: blur(26px);
-    backdrop-filter: blur(26px);
-  }
+#veil.play {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
 
-  100% {
-    opacity: 0;
-    -webkit-backdrop-filter: blur(0);
-    backdrop-filter: blur(0);
-  }
+#veil.play.out {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 1s ease, visibility 0s 1s;
+}
+
+#veil p {
+  grid-area: 1 / 1;
+  margin: 0;
+  padding: 0 20px;
+  opacity: 0;
+}
+
+#veil-from {
+  color: #fff6e0;
+  font: 700 clamp(2rem, 9vw, 3.6rem)/1.35 "Dancing Script", cursive;
+}
+
+#veil-xmas {
+  color: #ffd166;
+  font: 700 clamp(2rem, 10vw, 4.5rem)/1.25 "Cinzel Decorative", Georgia, serif;
+  text-shadow: 0 0 24px rgba(255, 209, 102, 0.45);
+}
+
+#veil.play #veil-from {
+  animation: veil-from 2.6s ease 0.2s both;
+}
+
+#veil.play #veil-xmas {
+  animation: veil-xmas 1.1s ease 2.8s both;
+}
+
+@keyframes veil-from {
+  0% { opacity: 0; transform: translateY(14px); }
+  30%, 75% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+
+@keyframes veil-xmas {
+  from { opacity: 0; transform: scale(0.85); }
+  to { opacity: 1; transform: none; }
 }
 
 /* Nút nhạc tròn ở góc phải */

@@ -4978,12 +4978,13 @@ addEventListener("keydown", (e) => {
 
 function startExperience() {
   if (NOEL_CFG.name && NOEL_CFG.name.trim()) NOEL_CFG.notices[0] = "Xin chào " + NOEL_CFG.name.trim() + " 👋";
-  const veil = document.getElementById("veil"); /* chạy lại hiệu ứng mở màn */
-  veil.style.animation = "none";
-  void veil.offsetWidth;
-  veil.style.animation = "";
-  (MOBILE ? runMobile : runPC)();
-  initNoelUI();
+  const veil = document.getElementById("veil");
+  veil.classList.add("play"); /* màn mở đầu */
+  setTimeout(function () {
+    (MOBILE ? runMobile : runPC)(); /* dựng cây sau lời chào để thấy cây mọc lên */
+    initNoelUI();
+    veil.classList.add("out");
+  }, 5000); /* ms hiển thị màn mở đầu */
 }
 async function startSharedCard(shareId) {
   if (!window.firebase) throw new Error("Không tải được thư viện Firebase.");
