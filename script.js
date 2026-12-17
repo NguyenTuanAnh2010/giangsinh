@@ -5004,15 +5004,23 @@ async function startSharedCard(shareId) {
     .sort((a, b) => a.n - b.n)
     .map((photo) => photo.d);
   startExperience();
+  document.getElementById("loading").hidden = true;
 }
+
+function showLoadError(msg) {
+  document.getElementById("loading").classList.add("err");
+  document.getElementById("ld-text").textContent = msg;
+  document.getElementById("ld-retry").hidden = false;
+}
+
 const publicShareId = new URLSearchParams(location.search).get("share");
 if (publicShareId) {
   if (!/^[a-f0-9]{48}$/i.test(publicShareId)) {
-    alert("Link thiệp không hợp lệ.");
+    showLoadError("Link thiệp không hợp lệ. Hãy nhờ người gửi chép lại link.");
   } else {
     startSharedCard(publicShareId).catch((e) => {
       console.error("Không mở được thiệp chia sẻ:", e);
-      alert("Không mở được thiệp. Hãy nhờ người gửi tạo lại link hoặc kiểm tra Firestore Rules.");
+      showLoadError("Chưa mở được thiệp. Hãy kiểm tra mạng rồi thử lại, hoặc nhờ người gửi tạo link mới.");
     });
   }
 } else if (NOEL_CFG.firebase && NOEL_CFG.firebase.apiKey) initAccount(startExperience);

@@ -786,3 +786,47 @@ button:disabled {
     animation-duration: 1.8s;
   }
 }
+
+#loading {
+  position: fixed;
+  inset: 0;
+  z-index: 1400;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  color: #fff6e0;
+  background: #0d0a10;
+  font: 17px/1.5 system-ui, sans-serif;
+}
+
+#loading[hidden] {
+  display: none;
+}
+
+.ld-gift {
+  font-size: 64px;
+  animation: ld-shake 1.2s ease-in-out infinite;
+}
+
+#loading.err .ld-gift {
+  animation: none;
+}
+
+@keyframes ld-shake {
+  25% {
+    transform: rotate(-10deg);
+  }
+
+  75% {
+    transform: rotate(10deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ld-gift {
+    animation: none;
+  }
+}

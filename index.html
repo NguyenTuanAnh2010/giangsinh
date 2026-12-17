@@ -3,6 +3,12 @@
   <head>
     <meta charset="utf-8" />
     <title>Cây thông 3D</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="🎁 Bạn có một món quà Giáng sinh" />
+    <meta property="og:description" content="Chạm để mở thiệp cây thông 3D dành riêng cho bạn." />
+    <meta property="og:image" content="https://nguyentuananh2010.github.io/giangsinh/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap"
@@ -88,4 +94,19 @@
       console.log("This edited and compiled version is copyrighted by Nguyen Tuan Anh.")
     </script>
   </body>
+  <div id="loading" role="status" hidden>
+  <div class="ld-gift" aria-hidden="true">🎁</div>
+  <p id="ld-text">Đang gói quà cho bạn…</p>
+  <button id="ld-retry" hidden onclick="location.reload()">Thử lại</button>
+</div>
+<script>
+  if (new URLSearchParams(location.search).get("share")) {
+    document.getElementById("loading").hidden = false;
+    setTimeout(function () {
+      var box = document.getElementById("loading");
+      if (!box.classList.contains("err"))
+        document.getElementById("ld-text").textContent = "Mạng hơi chậm, bạn chờ thêm chút nhé…";
+    }, 8000);
+  }
+</script>
 </html>
