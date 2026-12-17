@@ -28,6 +28,11 @@
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
+    <div id="loading" role="status" hidden>
+      <div class="ld-gift" aria-hidden="true">🎁</div>
+      <p id="ld-text">Đang gói quà cho bạn…</p>
+      <button id="ld-retry" hidden onclick="location.reload()">Thử lại</button>
+    </div>
     <script>
       if (new URLSearchParams(location.search).get("share")) {
         document.getElementById("loading").hidden = false;
@@ -104,9 +109,4 @@
       console.log("This edited and compiled version is copyrighted by Nguyen Tuan Anh.")
     </script>
   </body>
-  <div id="loading" role="status" hidden>
-  <div class="ld-gift" aria-hidden="true">🎁</div>
-  <p id="ld-text">Đang gói quà cho bạn…</p>
-  <button id="ld-retry" hidden onclick="location.reload()">Thử lại</button>
-</div>
 </html>
